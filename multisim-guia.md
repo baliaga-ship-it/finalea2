@@ -33,7 +33,7 @@
 Cableá exactamente según `netlist.net` (mismo circuito que la PCB). Recordá:
 - **Tap central / nodo medio del secundario = GROUND.** El puente toma solo las dos ramas AC.
 - **LM7912** tiene el pin **GND a la izquierda** (pinout distinto al 7812).
-- Diodos de protección: D(7812) y D(7805) cátodo→IN; **D(7912) invertido**.
+- Diodos de protección: D(7812) y D(7805) ánodo→OUT, cátodo→IN; **D(7912) invertido** (ánodo→IN, cátodo→OUT).
 - Electrolíticos del riel negativo: terminal **+** hacia GND.
 - El **7805 se alimenta de la salida de +12 V** (cascada).
 
