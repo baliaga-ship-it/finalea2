@@ -1,0 +1,43 @@
+* ============================================================
+*  Simulacion SPICE - Etapa rectificacion + filtrado de la
+*  fuente dual (cubre el requisito "Simulacion" del proyecto).
+*
+*  Modela: secundario con tap central (2 fuentes en antifase),
+*  puente rectificador, filtros de 4700uF y carga de 1A por riel.
+*  Los reguladores se modelan como carga resistiva equivalente.
+*
+*  Compatible con LTspice y ngspice.
+*  En EasyEDA:  Import > Spice Netlist  (o pegar en el simulador).
+* ============================================================
+
+* --- Secundario 15-0-15 VAC (pico = 15*sqrt2 ~= 21.2V) ---
+* CT (tap central) = nodo 0 (GND)
+V1 ac1 0 SIN(0 21.2 50)
+V2 0 ac2 SIN(0 21.2 50)
+
+* --- Puente rectificador (4 diodos) ---
+D1 ac1 vpos Dmod
+D2 ac2 vpos Dmod
+D3 vneg ac1 Dmod
+D4 vneg ac2 Dmod
+
+* --- Filtros principales ---
+C1 vpos 0 4700u
+C2 0    vneg 4700u
+* (bypass ceramicos despreciables para el ripple a 100Hz)
+
+* --- Carga equivalente: 1A por riel a ~20V => 20 ohm ---
+Rpos vpos 0 20
+Rneg vneg 0 20
+
+* --- Modelo de diodo rectificador (tipo 1N400x) ---
+.model Dmod D(IS=1e-9 RS=0.02 N=1.8 BV=1000)
+
+* --- Analisis transitorio: 10 ciclos de red ---
+.tran 0.1m 200m 0 0.1m
+
+* Mediciones utiles (ngspice):
+*   plot v(vpos) v(vneg)        -> rieles sin regular
+*   plot v(vpos)-v(vneg)        -> tension total
+* Verificar:  Vpos_min > 14.5V  y  Vneg_min < -14.5V (margen para 7812/7912)
+.end

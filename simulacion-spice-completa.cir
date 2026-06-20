@@ -1,0 +1,92 @@
+* ===================================================================
+*  FUENTE DUAL +12 / -12 / +5 V  --  SIMULACION SPICE COMPLETA
+*  Reguladores 78xx/79xx modelados como SUBCIRCUITOS (macromodelo:
+*  referencia + amplificador de error + transistor de paso +
+*  limite de corriente ~1A + dropout).
+*
+*  Verificado en ngspice 44.  Compatible con LTspice.
+*  En LTspice:  File > Open  este .cir  >  Run.
+* ===================================================================
+
+* ============ SUBCIRCUITO: regulador POSITIVO (78xx) ============
+.SUBCKT uA78XX IN COM OUT PARAMS: VO=12 ILIM=1.0
+* Pins: IN COM OUT   (ej. uA78XX con VO=12 -> 7812 ; VO=5 -> 7805)
+Vref REF COM {VO}
+* Amplificador de error: alta ganancia + recorte por sobrecorriente,
+* salida acotada entre COM y IN (drive de base del transistor de paso).
+Bea  EA  COM V = { min( max( 1e5*(V(REF,COM)-V(OUT,COM))
++                 - 1e7*max(V(NE,OUT)/0.05-{ILIM},0), 0 ), V(IN,COM) ) }
+Rdrv EA  NB  50
+Cc   NB  COM 100n
+Qp   IN  NB  NE  Qnpn       ; transistor de paso (seguidor)
+Rsc  NE  OUT 0.05           ; sensado de corriente
+Iq   IN  COM 4m             ; consumo de reposo
+Rgl  OUT COM 100k           ; carga minima interna
+.MODEL Qnpn NPN(IS=1e-13 BF=180 VAF=80 RC=0.05 RB=0.5)
+.ENDS
+
+* ============ SUBCIRCUITO: regulador NEGATIVO (79xx) ============
+.SUBCKT uA79XX IN COM OUT PARAMS: VO=-12 ILIM=1.0
+* Pins: IN COM OUT   (IN ~ -20V, OUT ~ -12V)
+Vref REF COM {VO}
+Bea  EA  COM V = { max( min( 1e5*(V(REF,COM)-V(OUT,COM))
++                 + 1e7*max(V(OUT,NE)/0.05-{ILIM},0), 0 ), V(IN,COM) ) }
+Rdrv EA  NB  50
+Cc   NB  COM 100n
+Qp   IN  NB  NE  Qpnp
+Rsc  NE  OUT 0.05
+Iq   COM IN  4m
+Rgl  OUT COM 100k
+.MODEL Qpnp PNP(IS=1e-13 BF=180 VAF=80 RC=0.05 RB=0.5)
+.ENDS
+
+* =================== CIRCUITO PRINCIPAL ===================
+
+* ---- Secundario 15-0-15 VAC (tap central = nodo 0 = GND) ----
+V1 ac1 0 SIN(0 21.2 50)
+V2 0 ac2 SIN(0 21.2 50)
+
+* ---- Puente rectificador (BR1) ----
+D1 ac1 vpos Drect
+D2 ac2 vpos Drect
+D3 vneg ac1 Drect
+D4 vneg ac2 Drect
+.model Drect D(IS=1e-9 RS=0.02 N=1.8 BV=1000)
+
+* ---- Filtros principales ----
+C1 vpos 0 4700u ic=0
+C2 0    vneg 4700u ic=0
+C3 vpos 0 0.1u
+C4 0    vneg 0.1u
+
+* ---- Reguladores ----
+X1 vpos 0 p12 uA78XX PARAMS: VO=12 ILIM=1.0    ; 7812  (+12V)
+X2 vneg 0 m12 uA79XX PARAMS: VO=-12 ILIM=1.0   ; 7912  (-12V)
+X3 p12  0 p5  uA78XX PARAMS: VO=5  ILIM=1.0    ; 7805  (+5V, en cascada desde +12)
+
+* ---- Capacitores de salida ----
+C7  p12 0 10u
+C10 m12 0 10u
+C13 p5  0 10u
+
+* ---- Cargas de prueba (ajustar segun consumo de la protoboard) ----
+* Rload = V / I.  Estos valores piden ~0.5 A por riel:
+Rl12 p12 0 24
+Rl79 m12 0 24
+Rl05 p5  0 10
+
+* ---- Analisis transitorio (10 ciclos de red, arranque incluido) ----
+.tran 0.2m 200m 0 0.2m uic
+
+.control
+run
+echo " "
+echo "===== Tensiones medias en regimen (ultimos 40ms) ====="
+meas tran v12  AVG v(p12) from=160m to=200m
+meas tran vm12 AVG v(m12) from=160m to=200m
+meas tran v5   AVG v(p5)  from=160m to=200m
+echo "===== Rizado del riel sin regular VRAW+ ====="
+meas tran vrawmax MAX v(vpos) from=160m to=200m
+meas tran vrawmin MIN v(vpos) from=160m to=200m
+.endc
+.end

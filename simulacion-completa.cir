@@ -1,0 +1,65 @@
+* ============================================================
+*  Fuente Dual +12 / -12 / +5 V  -  SIMULACION COMPLETA
+*  Incluye rectificacion + filtrado + reguladores (modelo
+*  de comportamiento) + indicadores de carga.
+*
+*  Para LTspice / ngspice: corre directo (usa fuentes B).
+*  Para Multisim:  File > Open / Import SPICE netlist.  Si tu
+*  version no acepta las fuentes B, segui "multisim-guia.md"
+*  y arma el circuito con los 78xx/79xx reales de la libreria.
+* ============================================================
+
+* ---------- Secundario 15-0-15 VAC (tap central = nodo 0) ----------
+V1 ac1 0 SIN(0 21.2 50)
+V2 0 ac2 SIN(0 21.2 50)
+
+* ---------- Puente rectificador ----------
+D1 ac1 vpos Dmod
+D2 ac2 vpos Dmod
+D3 vneg ac1 Dmod
+D4 vneg ac2 Dmod
+
+* ---------- Filtros principales ----------
+C1 vpos 0 4700u ic=0
+C2 0    vneg 4700u ic=0
+C3 vpos 0 0.1u
+C4 0    vneg 0.1u
+
+* ===================================================================
+*  REGULADORES (modelo de comportamiento: limitan a Vnom con dropout)
+* ===================================================================
+
+* ----- 7812: VRAW+ -> +12V -----
+B12  r12 0 V = min( V(vpos) - 2, 12 )
+R12a r12 p12 0.05
+C7   p12 0 10u
+
+* ----- 7912: VRAW- -> -12V -----
+B79  r79 0 V = max( V(vneg) + 2, -12 )
+R79a r79 m12 0.05
+C10  m12 0 10u
+
+* ----- 7805: +12V -> +5V (cascada) -----
+B05  r05 0 V = min( V(p12) - 2, 5 )
+R05a r05 p5 0.05
+C13  p5 0 10u
+
+* ===================================================================
+*  CARGAS (ajustables) - simulan el consumo de la protoboard
+*  Rload = V / I.  Ejemplos para ~0.5 A por riel:
+* ===================================================================
+Rl12  p12 0 24      ; +12V  ~0.5 A
+Rl79  m12 0 24      ; -12V  ~0.5 A
+Rl05  p5  0 10      ; +5V   ~0.5 A
+
+* ---------- Modelo de diodo tipo 1N400x ----------
+.model Dmod D(IS=1e-9 RS=0.02 N=1.8 BV=1000)
+
+* ---------- Analisis transitorio (10 ciclos de red) ----------
+.tran 0.1m 200m 0 0.1m uic
+
+* Que mirar:
+*   plot v(vpos) v(vneg)         -> rieles sin regular (ver rizado)
+*   plot v(p12) v(m12) v(p5)     -> salidas reguladas (+12 / -12 / +5)
+* Verificacion esperada:  v(p12)~+12  v(m12)~-12  v(p5)~+5  estables.
+.end

@@ -1,0 +1,38 @@
+Ref,Cantidad,Valor/Parte,Descripcion,Encapsulado,Nota
+J1,1,Bornera 3 pos 5.08mm,Entrada secundario con tap central (AC1 / CT / AC2),TerminalBlock_3P_5.08mm,CT = GND
+J2,1,Bornera 2 pos 5.08mm,Salida +12V / GND,TerminalBlock_2P_5.08mm,
+J3,1,Bornera 2 pos 5.08mm,Salida -12V / GND,TerminalBlock_2P_5.08mm,
+J4,1,Bornera 2 pos 5.08mm,Salida +5V / GND,TerminalBlock_2P_5.08mm,
+J5,1,Header macho 4 pin 2.54mm,Conexion directa a protoboard (+12/+5/GND/-12),PinHeader_1x4_2.54mm,
+SW1,1,Interruptor SPST,Encendido/apagado en linea AC,SW_Slide o Rocker,
+F1,1,Portafusible + fusible 3A,Proteccion linea AC de entrada,FuseHolder_5x20mm,3A lento
+BR1,1,KBU4 / GBU4 (4A 600V),Puente rectificador onda completa,KBU/GBU,Disipador opcional
+U1,1,L7812,Regulador fijo +12V,TO-220,1=IN 2=GND 3=OUT - con disipador
+U2,1,L7912,Regulador fijo -12V,TO-220,1=GND 2=IN 3=OUT - con disipador
+U3,1,L7805,Regulador fijo +5V,TO-220,1=IN 2=GND 3=OUT - con disipador
+HS1-HS3,3,Disipador TO-220,Disipacion de reguladores,Heatsink_TO-220,
+C1,1,4700uF 35V,Filtro principal riel positivo,Radial 13mm,Polarizado: + a VRAW+
+C2,1,4700uF 35V,Filtro principal riel negativo,Radial 13mm,Polarizado: + a GND
+C3,1,0.1uF ceramico,Bypass riel positivo,Disc 5mm,
+C4,1,0.1uF ceramico,Bypass riel negativo,Disc 5mm,
+C5,1,0.33uF ceramico,Entrada 7812,Disc 5mm,
+C6,1,0.1uF ceramico,Salida 7812,Disc 5mm,
+C7,1,10uF 25V,Salida +12V,Radial 5mm,+ a +12V
+C8,1,0.33uF ceramico,Entrada 7912,Disc 5mm,
+C9,1,0.1uF ceramico,Salida 7912,Disc 5mm,
+C10,1,10uF 25V,Salida -12V,Radial 5mm,+ a GND (riel negativo)
+C11,1,0.33uF ceramico,Entrada 7805,Disc 5mm,
+C12,1,0.1uF ceramico,Salida 7805,Disc 5mm,
+C13,1,10uF 25V,Salida +5V,Radial 5mm,+ a +5V
+D1,1,1N4007,Diodo proteccion 7812 (anodo OUT, catodo IN),DO-41,
+D2,1,1N4007,Diodo proteccion 7912 (anodo IN, catodo OUT),DO-41,Orientacion invertida
+D3,1,1N4007,Diodo proteccion 7805 (anodo OUT, catodo IN),DO-41,
+D4,1,LED verde 5mm,Indicador +12V,LED_5mm,
+D5,1,LED rojo 5mm,Indicador -12V,LED_5mm,
+D6,1,LED amarillo 5mm,Indicador +5V,LED_5mm,
+R1,1,1k 1/4W,Limitadora LED +12V,Axial,
+R2,1,1k 1/4W,Limitadora LED -12V,Axial,
+R3,1,220 1/4W,Limitadora LED +5V,Axial,
+R4,1,10k 1W,Bleeder C1 (opcional),Axial,Descarga segura
+R5,1,10k 1W,Bleeder C2 (opcional),Axial,Descarga segura
+T1,1,Trafo 15-0-15 VAC 3A,Transformador con tap central (EXTERNO a la placa),-,220V 50Hz primario
